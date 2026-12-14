@@ -1,7 +1,7 @@
 /**
  * ==========================================================================
  * PORTAFOLIO PROFESIONAL — MATEO STORTINI
- * Lógica interactiva en JavaScript Vanilla (ES6+)
+ * Lógica limpia en JavaScript Vanilla (ES6+) para GitHub Pages
  * ==========================================================================
  */
 
@@ -27,7 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
       navToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
-    // Cerrar menú al hacer clic en cualquier enlace
     navLinks.forEach((link) => {
       link.addEventListener('click', () => {
         navMenu.classList.remove('is-open');
@@ -37,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ------------------------------------------------------------------------
-   * 3. ANIMACIÓN SCROLL REVEAL (INTERSECTION OBSERVER)
+   * 3. SCROLL REVEAL (INTERSECTION OBSERVER)
    * ------------------------------------------------------------------------ */
   const revealElements = document.querySelectorAll('.reveal');
 
@@ -52,90 +51,48 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       },
       {
-        threshold: 0.12,
-        rootMargin: '0px 0px -40px 0px',
+        threshold: 0.1,
+        rootMargin: '0px 0px -30px 0px',
       }
     );
 
     revealElements.forEach((el) => revealObserver.observe(el));
   } else {
-    // Fallback para navegadores antiguos
     revealElements.forEach((el) => el.classList.add('is-visible'));
   }
 
   /* ------------------------------------------------------------------------
-   * 4. SIMULACIÓN DE TERMINAL EN TIEMPO REAL (VICTORIA OS TELEMETRY)
+   * 4. PRESELECCIÓN DE SERVICIO / PLAN DESDE BOTONES CTA
    * ------------------------------------------------------------------------ */
-  const typewriterEl = document.getElementById('typewriterText');
-  const latencyEl = document.getElementById('latencyVal');
+  const serviceTriggers = document.querySelectorAll('.js-select-service');
+  const typeSelect = document.getElementById('type');
+  const messageInput = document.getElementById('message');
 
-  const commands = [
-    'ollama run llama3:on-premise --context=secops',
-    'victoria audit --verify-hitl-signatures',
-    'fastapi stream --ws-channel=/telemetry/nodes',
-    'python -m agents.defender --scan-lan',
-  ];
+  if (serviceTriggers.length && typeSelect) {
+    serviceTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const selectedValue = trigger.getAttribute('data-service');
+        if (!selectedValue) return;
 
-  let cmdIndex = 0;
-  let charIndex = 0;
-  let isDeleting = false;
+        const matchingOption = Array.from(typeSelect.options).find(
+          (opt) => opt.value === selectedValue
+        );
 
-  function typeLoop() {
-    if (!typewriterEl) return;
-
-    const currentCmd = commands[cmdIndex];
-    if (isDeleting) {
-      charIndex--;
-      typewriterEl.textContent = currentCmd.substring(0, charIndex);
-    } else {
-      charIndex++;
-      typewriterEl.textContent = currentCmd.substring(0, charIndex);
-    }
-
-    let delay = isDeleting ? 28 : 55;
-
-    if (!isDeleting && charIndex === currentCmd.length) {
-      delay = 2200; // Pausa al terminar de escribir el comando
-      isDeleting = true;
-    } else if (isDeleting && charIndex === 0) {
-      isDeleting = false;
-      cmdIndex = (cmdIndex + 1) % commands.length;
-      delay = 450;
-    }
-
-    setTimeout(typeLoop, delay);
-  }
-
-  typeLoop();
-
-  // Simulación sutil de latencia WebSockets en la terminal
-  if (latencyEl) {
-    setInterval(() => {
-      const jitter = (3.4 + Math.random() * 2.4).toFixed(1);
-      latencyEl.textContent = `${jitter} ms`;
-    }, 2400);
-  }
-
-  /* ------------------------------------------------------------------------
-   * 5. COPIADO RÁPIDO DE TELÉFONO Y CORREO ELECTRÓNICO AL PORTAPAPELES
-   * ------------------------------------------------------------------------ */
-  const copyPhoneBtn = document.getElementById('copyPhoneBtn');
-  if (copyPhoneBtn) {
-    copyPhoneBtn.addEventListener('click', async () => {
-      const phone = copyPhoneBtn.getAttribute('data-copy') || '3463443753';
-      try {
-        await navigator.clipboard.writeText(phone);
-        const originalText = copyPhoneBtn.textContent;
-        copyPhoneBtn.textContent = '¡Copiado!';
-        setTimeout(() => {
-          copyPhoneBtn.textContent = originalText;
-        }, 2000);
-      } catch {
-        window.location.href = `tel:+549${phone}`;
-      }
+        if (matchingOption) {
+          typeSelect.value = selectedValue;
+        } else {
+          typeSelect.value = 'Consulta general / Proyecto a medida';
+          if (messageInput && !messageInput.value.trim()) {
+            messageInput.value = `Hola Mateo, quisiera consultar sobre: ${selectedValue}.`;
+          }
+        }
+      });
     });
   }
 
+  /* ------------------------------------------------------------------------
+   * 5. COPIADO RÁPIDO DE CORREO ELECTRÓNICO
+   * ------------------------------------------------------------------------ */
   const copyEmailBtn = document.getElementById('copyEmailBtn');
   const emailAddressEl = document.getElementById('emailAddress');
 
@@ -156,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ------------------------------------------------------------------------
-   * 6. FORMULARIO DE CONTACTO FUNCIONAL (COMPATIBLE CON GITHUB PAGES)
+   * 6. FORMULARIO DE CONTACTO (COMPATIBLE CON GITHUB PAGES)
    * ------------------------------------------------------------------------ */
   const contactForm = document.getElementById('contactForm');
   const formStatus = document.getElementById('formStatus');
@@ -172,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const targetEmail = emailAddressEl
         ? emailAddressEl.textContent.trim()
-        : 'mateostortini@gmail.com';
+        : 'mateostortini6@gmail.com';
 
       const subject = encodeURIComponent(`[Portafolio] ${type} — ${name}`);
       const body = encodeURIComponent(
@@ -180,13 +137,13 @@ document.addEventListener('DOMContentLoaded', () => {
           `Nombre / Empresa: ${name}\n` +
           `Correo de contacto: ${email}\n` +
           `Motivo: ${type}\n\n` +
-          `Mensaje:\n${message}\n\n` +
+          `Detalle:\n${message}\n\n` +
           `---\nEnviado desde tu portafolio web.`
       );
 
       if (formStatus) {
         formStatus.textContent =
-          '[OK] Abriendo cliente de correo con tu propuesta preparada...';
+          '[OK] Abriendo tu cliente de correo con la consulta preparada...';
       }
 
       window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
